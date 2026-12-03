@@ -481,8 +481,31 @@ services:
     networks: [obs]
     # Not exposed to host, and not on the default network
 
+  # Rooted in Good: the parenting method site and the Say It With Pictures
+  # course, a Next.js app (rooted_in_good repo). Source at /opt/rooted, put
+  # there by that repo's deploy.sh through /usr/local/bin/rooted-admin, which
+  # is also the only thing a site-owner SSH key can run on this box. SQLite
+  # in the rooted_data volume: the container pushes the schema and seeds an
+  # empty database when it starts, and exits if AUTH_SECRET is empty, so a
+  # missing ROOTED_AUTH_SECRET in .env stops this service and no other.
+  # Caddy proxies rooted.bobbby.online here.
+  rooted:
+    build:
+      context: /opt/rooted
+    restart: always
+    environment:
+      DATABASE_URL: file:/data/rooted.db
+      AUTH_SECRET: ${ROOTED_AUTH_SECRET:-}
+      AUTH_URL: https://rooted.bobbby.online
+      AUTH_TRUST_HOST: "true"
+      PORT: "3000"
+    volumes:
+      - rooted_data:/data
+    # Not exposed to host - Caddy proxies to port 3000 via Docker network
+
 volumes:
   marginalia_drafts:
+  rooted_data:
   pgdata:
   caddy_data:
   caddy_config:
