@@ -704,3 +704,21 @@ factory.bobbby.online {
 		flush_interval -1
 	}
 }
+
+# Rooted in Good (the rooted service in docker-compose.yml, source at
+# /opt/rooted, shipped by the rooted_in_good repo's deploy.sh). Sign-in is
+# a cookie session set by the app, so nothing here may be cached at the edge.
+rooted.bobbby.online {
+	import access
+	encode gzip zstd
+
+	header {
+		X-Forwarded-Proto {scheme}
+		alt-svc "clear"
+	}
+
+	reverse_proxy rooted:3000 {
+		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+	}
+}
