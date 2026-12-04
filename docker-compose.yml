@@ -497,6 +497,10 @@ services:
       DATABASE_URL: file:/data/rooted.db
       AUTH_SECRET: ${ROOTED_AUTH_SECRET:-}
       AUTH_URL: https://rooted.bobbby.online
+      # The Ask tab under /platform/daily has DeepSeek choose and reword a
+      # Connection Card. Same key as marginalia. Empty is safe: the tab says
+      # it is switched off and nothing else on the site reads this.
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       AUTH_TRUST_HOST: "true"
       PORT: "3000"
     volumes:
